@@ -78,11 +78,7 @@ Here is a sample output from running <code>quick-start-build.py</code> with a Ub
 <pre>user@host:~/workspace$ ./ispc/scripts/quick-start-build.py 18
 # ...
 CMake Error at /usr/share/cmake-3.16/Modules/CMakeTestCCompiler.cmake:60 (message):
-  The C compiler
-
-    "/home/user/workspace/llvm-18/bin/clang"
-
-  is unable to compile a simple test program.
+# ...
 
   It fails with the following output:
 
