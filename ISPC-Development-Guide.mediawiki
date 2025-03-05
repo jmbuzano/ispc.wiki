@@ -76,18 +76,7 @@ Here is a sample output from running <code>quick-start-build.py</code> with a Ub
 
 
 <pre>user@host:~/workspace$ ./ispc/scripts/quick-start-build.py 18
-LLVM_HOME: /home/user/workspace
-ISPC_HOME: /home/user/workspace/ispc
-Found release: llvm-18.1-ispc-dev
-Asset Name: llvm-18.1.8-ubuntu22.04-Release+Asserts-x86.arm.wasm.tar.xz
-Download URL: https://github.com/ispc/ispc.dependencies/releases/download/llvm-18.1-ispc-dev/llvm-18.1.8-ubuntu22.04-Release%2BAsserts-x86.arm.wasm.tar.xz
-Downloading: 100%
-Extracting llvm-18.1.8-ubuntu22.04-Release+Asserts-x86.arm.wasm.tar.xz
-Configuring ISPC build...
--- The C compiler identification is unknown
--- The CXX compiler identification is unknown
--- Check for working C compiler: /home/user/workspace/llvm-18/bin/clang
--- Check for working C compiler: /home/user/workspace/llvm-18/bin/clang -- broken
+# ...
 CMake Error at /usr/share/cmake-3.16/Modules/CMakeTestCCompiler.cmake:60 (message):
   The C compiler
 
