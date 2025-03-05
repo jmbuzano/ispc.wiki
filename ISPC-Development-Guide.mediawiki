@@ -1,0 +1,492 @@
+=Build system=
+
+You may follow the steps below or use [https://github.com/ispc/ispc/tree/main/docker docker files] (available for Linux only) as a reference on how to build LLVM and ISPC.
+
+==Prerequisites==
+* '''CMake 3.23''' or later - use your package manager to install or to go http://www.cmake.org/cmake/resources/software.html
+* '''Python 3.8''' or later - use your package manager to install or to go http://www.python.org/download/
+* '''Bison 3.0''' or later - use your package manager to install. Note that the default version that comes with '''macOS''' is too old (2.3), using '''HomeBrew''' to get a newer one is recommended.
+* '''Flex 2.6''' or later - use your package manager to install.
+* '''m4 1.4''' or later - use your package manager to install.
+* '''git''' client to check out LLVM and ISPC sources accordingly. Make sure that '''git''' has access to the Internet, i.e. all proxy settings are in place.
+* '''Clang/LLVM'''
+
+Most of development day-to-day tasks can be performed using pre-built Clang/LLVM that can be downloaded from [[ispc.dependencies|https://github.com/ispc/ispc.dependencies/releases]]. Download and unpack the archive. Make sure that unpacked clang works that is usually fine with Windows but it can be tricky with Linux.
+
+
+Additionally, on Windows you need:
+* '''Visual Studio 2019/Visual Studio 2019 Build Tools''' or later
+* '''GnuWin32''' - [[http://gnuwin32.sourceforge.net/]]
+
+Additionally, on Linux you need:
+* '''libc library''' for all target platforms - use your package manager to install (e.g. `g++-multilib` on Debian/Ubuntu).
+
+
+==0. Quick Start==
+
+These section explains how to build ISPC using prebuilt Clang/LLVM.
+
+===Install prerequisites===
+
+====Linux====
+
+Ubuntu 22.04/24.04:
+
+<pre>apt-get install git curl cmake xz-utils m4 flex bison python3 libtbb-dev g++-multilib</pre>
+
+Arch Linux:
+
+<pre>pacman -S git cmake make gcc-libs glibc lib32-glibc gcc m4 flex bison python onetbb</pre>
+
+====Windows====
+
+<pre>choco install winflexbison3
+choco install gnuwin32-m4</pre>
+
+===Build ISPC===
+
+====Linux====
+
+Build ISPC with the following commands:
+
+<pre>git clone --recursive https://github.com/ispc/ispc
+./ispc/scripts/quick-start-build.py</pre>
+
+===== Supported glibc Versions =====
+
+When running <code>quick-start-build.py</code>, the script uses the LLVM version provided by your Linux distribution. The specific LLVM version available depends on your distribution, which directly determines the <code>glibc</code> version in use.
+
+For <code>quick-start-build.py</code> to work correctly, your system must have '''glibc 2.32 or later'''. Below are the default glibc versions for different Ubuntu releases:
+
+{| class="wikitable" style="border: 2px solid black; border-collapse: collapse;"
+! style="border: 2px solid black; padding: 5px;" | Ubuntu Version 
+! style="border: 2px solid black; padding: 5px;" | Default glibc Version
+|-
+| style="border: 2px solid black; padding: 5px;" | Ubuntu 18.04  
+| style="border: 2px solid black; padding: 5px;" | glibc '''2.27'''
+|-
+| style="border: 2px solid black; padding: 5px;" | Ubuntu 20.04  
+| style="border: 2px solid black; padding: 5px;" | glibc '''2.31'''
+|-
+| style="border: 2px solid black; padding: 5px;" | Ubuntu 22.04  
+| style="border: 2px solid black; padding: 5px;" | glibc '''2.35'''
+|}
+
+Here is a sample output from running <code>quick-start-build.py</code> with a Ubuntu 20.04 as operating system:
+
+<syntaxhighlight lang="bash">
+user@host:~/workspace$ ./ispc/scripts/quick-start-build.py 18
+LLVM_HOME: /home/user/workspace
+ISPC_HOME: /home/user/workspace/ispc
+Found release: llvm-18.1-ispc-dev
+Asset Name: llvm-18.1.8-ubuntu22.04-Release+Asserts-x86.arm.wasm.tar.xz
+Download URL: https://github.com/ispc/ispc.dependencies/releases/download/llvm-18.1-ispc-dev/llvm-18.1.8-ubuntu22.04-Release%2BAsserts-x86.arm.wasm.tar.xz
+Downloading: 100%
+Extracting llvm-18.1.8-ubuntu22.04-Release+Asserts-x86.arm.wasm.tar.xz
+Configuring ISPC build...
+-- The C compiler identification is unknown
+-- The CXX compiler identification is unknown
+-- Check for working C compiler: /home/user/workspace/llvm-18/bin/clang
+-- Check for working C compiler: /home/user/workspace/llvm-18/bin/clang -- broken
+CMake Error at /usr/share/cmake-3.16/Modules/CMakeTestCCompiler.cmake:60 (message):
+  The C compiler
+
+    "/home/user/workspace/llvm-18/bin/clang"
+
+  is unable to compile a simple test program.
+
+  It fails with the following output:
+
+    Change Dir: /home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp
+
+    Run Build Command(s):/usr/bin/make cmTC_8dbd9/fast && /usr/bin/make -f CMakeFiles/cmTC_8dbd9.dir/build.make CMakeFiles/cmTC_8dbd9.dir/build
+    make[1]: Entering directory '/home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp'
+    Building C object CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o
+    /home/user/workspace/llvm-18/bin/clang    -o CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o   -c /home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp/testCCompiler.c
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.34' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.32' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.30' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.29' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `CXXABI_1.3.13' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    make[1]: *** [CMakeFiles/cmTC_8dbd9.dir/build.make:66: CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o] Error 1
+    make[1]: Leaving directory '/home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp'
+    make: *** [Makefile:121: cmTC_8dbd9/fast] Error 2
+</syntaxhighlight>
+
+What to do if your system has an older glibc version? If your system has an older version of glibc that does not meet the minimum requirement, you have two options:
+
+# '''Upgrade glibc manually''' to version <code>2.32</code> or higher.
+# '''Build LLVM manually''' to match the glibc version available on your system.
+
+If you need help upgrading glibc or building LLVM, refer to the [https://llvm.org/docs/ official LLVM documentation].
+
+====Windows====
+
+Build ISPC with the following commands:
+
+<pre>git clone --recursive https://github.com/ispc/ispc
+python ispc\scripts\quick-start-build.py</pre>
+
+On Windows, the quick-start-build.py script requires py7zr to unpack downloaded archives.
+<pre>pip install py7zr</pre>
+
+Note: Incremental builds can be performed by simply re-running the quick-start-build.py script.
+
+====Build script options====
+
+There is a script named quick-start-build.py that automatically downloads Clang/LLVM and builds ISPC.
+
+You can provide the required LLVM version as a positional argument. By
+default, this script downloads the current version LLVM used for development.
+
+<pre>./ispc/scripts/quick-start-build.py 18</pre>
+
+You can also specify the directory where LLVM/Clang will be unpacked usign the LLVM_HOME environment variable.
+
+bash:
+
+<pre>LLVM_HOME=/path/to/llvm python quick-start-build.py</pre>
+
+cmd (Windows):
+<pre>set LLVM_HOME=C:\path\to\llvm && python quick-start-build.py</pre>
+
+PowerShell:
+<pre>$env:LLVM_HOME = "C:\path\to\llvm"; python quick-start-build.py</pre>
+
+
+Additionally, there is an environment variable ISPC_HOME to specify where this script
+should create the build directory for the ISPC build. Under this directory,
+this script creates a build-&lt;version_number&gt; directory, where you can
+find the built ISPC executable, rerun the build, or inspect it. It also safe to
+rerun the entire quick-start-build.py script to rebuild ISPC after making
+changes to the codebase.
+
+
+==1. Building LLVM==
+First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use superbuild CMake configuration. It passes all required flags depending on LLVM version and applies required patches.
+
+''Note: all examples below are using LLVM 18.1 version but you can use any supported LLVM version. They also suppose that ISPC_HOME environment variable points to the path of ISPC repository and HOME_DIR points to the directory where an user starts to run command listed below.''
+
+===Building LLVM using superbuild===
+
+<pre>git clone --recursive https://github.com/ispc/ispc
+cmake -B build-llvm ispc/superbuild --preset os -DLLVM_VERSION=18.1 -DCMAKE_INSTALL_PREFIX=llvm-18.1 -DBUILD_STAGE2_TOOLCHAIN_ONLY=ON
+cmake --build build-llvm</pre>
+
+You may want to speed up your build with -jN switch, where N is a number of parallel jobs to run.
+Once cmake build is completed, the <code>llvm-18.1</code> directory contains clang and LLVM with required libraries and headers ready to be used to build ISPC.
+
+Make sure to add <code>bin</code> folder under this directory to the system PATH environment variable.
+
+For Linux/Mac OS:
+
+<pre>export PATH=$HOME_DIR/llvm-18.1/bin:$PATH</pre>
+
+For Windows PowerShell: <pre>$env:PATH = "$env:HOME_DIR\llvm-18.1\bin;" + $env:PATH</pre>
+
+For Windows cmd: <pre>set "PATH=%HOME_DIR\llvm-18.1\bin;%PATH%"</pre>
+
+==2. Building ISPC==
+
+===2.1 Building ISPC for CPU development===
+
+You're now ready to build ISPC. Run CMake with the following options:
+
+<pre>cmake -B build-ispc ispc
+cmake --build build-ispc</pre>
+
+ISPC executable is placed under <code>bin</code> directory in the build directory. You may use it or provide <code>CMAKE_INSTALL_PRERIX</code> and run install target to install ISPC in the desired location.
+
+'''ISPC-specific variables'''
+* '''ARM_ENABLED''' - build ISPC with ARM support
+* '''ISPC_INCLUDE_EXAMPLES''' - generate build targets for the ISPC examples
+* '''ISPC_INCLUDE_TESTS''' - generate build targets for the ISPC tests
+* '''ISPC_INCLUDE_UTILS''' - generate build targets for the utils
+* '''ISPC_PREPARE_PACKAGE''' - generate build targets for ISPC package. It also disables generation of build targets for examples and sets static linking for Linux packages.
+
+You can specify path to required tools using the following variables:
+* '''BISON_EXECUTABLE''' - absolute path to Bison executable
+* '''FLEX_EXECUTABLE''' - absolute path to Flex executable
+* '''M4_EXECUTABLE''' - absolute path to m4 executable
+
+===2.2 Building ISPC with cross-OS compilation support===
+You can build ISPC with cross-OS compilation support by passing <code>-DISPC_CROSS=ON</code> on '''Linux/macOS''' and <code>-DISPC_CROSS=ON -DISPC_GNUWIN32_PATH=/absolute/path/to/GnuWin32/bin</code> on '''Windows''' to CMake command described in [[ISPC-Development-Guide#21-building-ispc-for-cpu-development|2.1]]. Depending on your host system ISPC may be built for Windows, Linux, FreeBSD, macOS, Android, iOS, and PS targets. You can disable any target system by passing <code>-DISPC_[WINDOWS|LINUX|FREEBSD|MACOS|ANDROID|IOS|PS]_TARGET=OFF</code> to CMake.
+By default the following combinations are supported:
+* Windows host - Windows, Linux, FreeBSD, Android, PS targets
+* Linux host - Linux, FreeBSD, Android targets
+* macOS host - macOS, Android, Linux, iOS targets
+
+Depending on which target OSes are selected you will be asked to provide additional paths:
+* '''ISPC_GNUWIN32_PATH''' - path to the root of [GnuWin32](http://gnuwin32.sourceforge.net/)
+* '''ISPC_MACOS_SDK_PATH''' - path to the root of Mac OS SDK (is available on macOS systems)
+* '''ISPC_ANDROID_NDK_PATH''' - path to the root of [Android NDK](https://developer.android.com/ndk) 
+* '''ISPC_IOS_SDK_PATH''' - path to the root of iOS SDK (is available on macOS systems)
+
+===2.3 Building ISPC with Xe support===
+
+Xe-enabled build is supported on Windows and Linux, and it has three additional dependencies:
+* [https://github.com/KhronosGroup/SPIRV-LLVM-Translator KhronosGroup/SPIRV-LLVM-Translator]
+* [https://github.com/intel/vc-intrinsics intel/vc-intrinsics]
+* [https://github.com/oneapi-src/level-zero oneapi-src/level-zero]
+Please use exact commits SHA as used in [https://github.com/ispc/ispc/blob/main/superbuild/osPresets.json osPresets] and the same LLVM as you plan to build ISPC.
+CMake commands used in [https://github.com/ispc/ispc/blob/main/docker/ubuntu/18.04/xpu_ispc_build/Dockerfile Dockerfile] are applicable for both Windows and Linux. Install build artifacts from SPIRV-LLVM-Translator and vc-intrinsics to one folder (<code>XE_DEPS</code>) and artifacts from level-zero build to another folder (<code>L0_ROOT_DIR</code>).
+Now you're ready to build ISPC with Xe support, just provide extra flags to CMake commands from [[ISPC-Development-Guide#21-building-ispc-for-cpu-development|2.1]]: <code>-DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DLEVEL_ZERO_ROOT=$L0_ROOT_DIR</code>
+</pre>
+
+===2.4 Building ISPC package with cross-compilation and Xe support===
+
+If you want to build a complete ISPC package with cross-compilation and Xe support, the easiest way to sue superbuild CMake using prebuilt LLVM from the stage [[ISPC-Development-Guide#1-building-llvm|1]]. Run the following CMake commands:
+
+On Linux:
+* <pre>
+cmake superbuild -B build-xe-cross-ispc --preset os -DISPC_CROSS=ON -DINSTALL_WITH_XE_DEPS=ON -DPREBUILT_STAGE2_PATH="${HOME_DIR}/llvm-18.1" -DCMAKE_INSTALL_PREFIX="${HOME_DIR}"/ispc-xe-cross
+</pre>
+
+On Windows cmd:
+* <pre>
+cmake superbuild -B build --preset os -G "NMake Makefiles" -DINSTALL_WITH_XE_DEPS=ON -DPREBUILT_STAGE2_PATH=%HOME_DIR%/llvm-18.1 -DCMAKE_INSTALL_PREFIX=%HOME_DIR%\ispc-xe-cross -DGNUWIN32=%CROSS_TOOLS_GNUWIN32% -DISPC_CROSS=ON
+</pre>
+
+=Test system=
+==Test system structure==
+The system consists of three main scripts:
+*	'''scripts/alloy.py''' - the main part of test system. This script executes other scripts and gathers their results.
+*	'''scripts/run_tests.py''' - stability part of test system. The script reports the names of failing tests for a given target.
+*	'''scripts/perf.py''' - performance part of test system. The script runs performance tests for CPU targets and reports out results for a given compiler.
+Also system has some additional files:
+*	'''tests/fail_db.txt''' - file with list of known fails.
+*	'''tests/test_static.cpp''' - C++ file, which executes ISPC functions in stability testing for CPU targets.
+*	'''tests/test_static_l0.cpp''' - C++ file, which executes ISPC functions in stability testing for Xe targets.
+*       '''tests/test_static.isph''' - ISPC header containing CPU "export" wrappers for "task" functions used in tests.
+*	'''scripts/perf.ini''' - configuration file for performance testing.
+*	'''scripts/common.py''' - file with common functions of test system.
+Tests are in three directories:
+*	'''examples''' - performance tests. Each test in its folder
+*	'''tests/func-tests''' - stability tests. Executes through test_static.cpp/test_static_l0.cpp
+*	'''tests/lit-tests''' - LLVM LIT regression tests
+
+===If you want to validate stability===
+If you want to check stability of ISPC compiler after your changes you should use <code>run_tests.py</code> or <code>alloy.py -r --only=stability</code>. Note that you must set <code>LLVM_HOME</code> and <code>ISPC_HOME</code> for alloy.py
+
+Run_tests.py will execute all tests from “tests” and “tests_errors” directories for a given target, arch and opt_level. Then it will report which failed tests (runfail or compfail). Also run_tests.py will check fail_db.txt file with known fails and will report if the fails are new or known.
+
+If you want to have more general view you should use <code>alloy.py -r --only=stability</code>. This will run run_tests.py for all/selected supported targets, archs, opt_levels and LLVM versions (Note that generic targets will run only with x86-64 arch, this is by design). Then you will have full report about fails, new_fails, passes and new_passes. If you don’t have appropriate LLVM version alloy will silently download and build it. You can select combinations for your test runs by using option --only=”” and select targets by using --only-targets=””. Note that alloy will automatically detect targets of your system and [https://www.intel.com/content/www/us/en/developer/articles/tool/software-development-emulator.html SDE] (if you set SDE_HOME environment variable).
+
+If you want to change fail_db.txt file by adding or deleting fails of current run you should use option --update-errors=F (update fails) or --update-errors=FP (update fails and passes) both in <code>alloy.py</code> and <code>run_tests.py</code>.
+
+====Test System Design====
+
+Each test in <code>tests</code> folder is in a self-contained ispc source file checking particular functionality; it must define two functions:
+* result(uniform float<nowiki>[]</nowiki>), which returns the result that the test function should return
+* a test function, named one of f_v, f_f, f_fu, f_di, f_du, or f_duf.  These various names encode the signature of the test function.
+
+The test script compiles each test function to object file for CPU targets or SPIR-V or ZE Binary for Xe targets and then runs the functions above, passing the test function particular values of particular types based on its signature.  It then checks to make sure that the values returned from the call to <code>result()</code> match the values returned from the call to the test function; if they don't the differing values are printed along with an error message.
+
+To make this concrete, here is a example of a test (a cleaned-up version of <tt>tests/bool-float-typeconv.ispc</tt>).  It does a quick sanity check of bool to float type conversion.
+
+<pre>
+    #include "../test_static.isph"
+    task void f_f(uniform float RET[], uniform float aUniform[]) {
+        float a = aUniform[programIndex];
+        RET[programIndex] = a < 3.;
+    }
+    
+    task void result(uniform float RET[]) { 
+        RET[programIndex] = 0; RET[0] = RET[1] = 1; 
+    }
+</pre>
+
+The test starts from <code>#include "../test_static.isph"</code>. It contains CPU wrappers for <code>task</code> functions used in tests. It is motivated by different entry points of ISPC program on CPU and Xe - on CPU it is an <code>export</code> function, on Xe it is a <code>task</code>. To have unified set of tests for CPU and Xe we use <code>task</code> modifier in test functions and wrap them into <code>export</code> functions with a <code>launch task</code> inside for CPU using <code>test_static.isph</code>. For example, the wrapper for the <code>f_f</code> task will be:
+<pre>
+task void f_f(uniform float res[], uniform float vfloat[]);
+export void f_f_cpu_entry_point(uniform float res[], uniform float vfloat[]) { launch[1] f_f(res, vfloat); }
+</pre>
+Now let's look into ISPC functions themselves.
+First, notice that the test function defined here is f_f.  In addition to the array in which to store the result values computed by the function, the RET parameter, functions with the name f_f are also passed an array of floats, with values <nowiki>{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}</nowiki>.  The test function converts this to a varying value <tt>a</tt> by directly indexing into this array with <code>programIndex</code>, giving <tt>a</tt> the value one in the first program instance and so forth. By inspection, we can see that the boolean test in the last line of f_f should evaluate to true for the first two program instances running, and false for all of the rest, and that the conversion of those bools to floats should put 1 in the first two program instances result values and zero in the rest.  These, in turn, are the values that result() reports are expected.
+
+Here are the types and values passed as parameters by the test driver for functions with the various signatures listed above:
+
+<pre>
+    task void f_v(uniform float RET[]);  // i.e. no parameters passed other than the output array
+
+    // a[] = { 1, 2, 3, ... };
+    task void f_f(uniform float RET[], uniform float a[]);
+
+    // a[] = { 1, 2, 3, ... };
+    // b = 5;
+    task void f_fu(uniform float RET[], uniform float a[], float b);
+
+    // a[] = { 1, 2, 3, ... };
+    // b[] = { 2, 4, 6, ... };
+    task void f_fi(uniform float RET[], uniform float a[], int b[]);
+
+    // a[] = { 1, 2, 3, ... };
+    // b[] = { 5, 6, 7, ... };
+    task void f_di(uniform float RET[], uniform double a[], int b[]);
+
+    // a[] = { 1, 2, 3, ... };
+    // b = 5;
+    task void f_du(uniform float RET[], uniform double a[], double b);
+
+    // a[] = { 1, 2, 3, ... };
+    // b = 5;
+    task void f_duf(uniform float RET[], uniform double a[], float b);
+</pre>
+
+There is a slightly different group of tests related to print (e.g. <code>print_uf</code>, <code>print_f</code>, <code>print_fuf</code>). Both testing function and <code>result</code> prints output to stdout and <code>run_tests.py</code> checks that that output is correct.
+
+====Writing New Tests====
+
+New functionality should have targeted tests that exercise the set of features that the functionality introduces.  If the functionality is in any way dependent on the mask, it's important to exercise a few cases like 'mask all on', 'mask all off', and 'mixed mask'.
+
+====Main usage of run_tests.py to understand stability====
+To run the tests, run the <tt>run_tests.py</tt> python script in the top-level ispc source directory. 
+
+If successful, the test script will print output like:
+
+<pre>
+% ./scripts/run_tests.py
+Executed 1517 / 1543 (26 skipped)
+
+PASSRATE (1517/1517) = 100%
+
+1517 / 1543 tests PASSED
+0 / 1543 tests FAILED compilation
+0 / 1543 tests FAILED execution
+26 / 1543 tests SKIPPED
+
+<List of skipped tests>
+
+No new fails                            
+%
+</pre>
+
+If some tests fail, the test system will generate an additional output indicating which test failed and how it failed.  The exit code is equal to the number of tests that failed.  Thus, if all pass, it generates a regular exit code of 0.
+
+Useful commands:
+*	'''run_tests.py''' 		will run all tests and report about fails, passes, new fails, new passes
+*	'''run_tests.py -a xe64 -t gen9-x16 --platform=skl''' will run all tests for gen9-x16 target and skl device, and report about fails, passes, new fails, new passes
+*	'''run_tests.py --target= avx1-i32x16 --arch=x86 --no-opt''' will run all tests with selected target, arch and opt level
+*	'''run_tests.py --target=avx2-i32x16 --wrap-exe=”sde -hsw -- ”''' will run target through sde
+*       '''run_tests.py --verify'''	will verify file fail_db.txt
+*	To add skip rules – add STRING to .ispc file of test: STRING: “//  rule: [skip, run] on” + [arch=archname, OS=osname]*
+
+====Main usage of alloy.py to validate stability====
+*       '''alloy.py -r --only=stability'''	will run tests with (all targets); -O2; (x86, x86-64); (LLVM 3.3, trunk). Each with each.
+*	'''alloy.py -r --only=stability --notify=mail@mail.com''' will send results to your e-mail
+*	'''alloy.py -r --only=stability --update-errors=F''' will add new fails to fail_db.txt
+
+====Tips for running tests on Windows====
+When running on Windows, failing tests may cause a dialog window suggesting to find a solution on the web or debug a problem. This may be annoying. To turn it off, you need to do two things:
+* Turn debugging off by adding registry DWORD key "DontShowUI" equal to 1 in "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting". More info is here:
+ https://docs.microsoft.com/en-us/windows/win32/wer/wer-settings
+* Turn problem reporting off. Start->Search for "Choose how to report problems"->Choose "Never check for solutions (not recommended)".
+
+====ISPC lit tests====
+In addition to functional tests described in previous sections, ISPC has a set of lit tests in <code>tests/lit-tests</code> based on [https://llvm.org/docs/TestingGuide.html LLVM test infrastructure]. They are mainly used to check compiler code generation or to check compiler diagnostics. To write ISPC lit tests, follow the same rules as for [https://llvm.org/docs/CommandGuide/FileCheck.html LLVM FileCheck].
+ISPC lit tests can be run using <code>make check-all</code> on Linux or <code>Tests/check-all</code> target in Visual Studio on Windows.
+There is a set of features that you can use in lit tests if you need to set up execution rules:
+* '''WINDOWS_HOST, LINUX_HOST, MACOS_HOST''' - will run only on particular host
+* '''X86_ENABLED, ARM_ENABLED, WASM_ENABLED, XE_ENABLED''' - will execute test if ISPC was built with support of the particular target
+* '''LLVM_12_0+, LLVM_13_0+, LLVM_14_0+''' - will execute test if ISPC was built with particular version of LLVM.
+
+The whole list of supported features, you can find in <code>tests/lit-tests/lit.cfg</code>
+
+Example of ISPC lit test:
+<pre>
+// The test checks that cpu definitions (including all synonyms) are successfully consumed by compiler.
+
+// RUN: %{ispc} %s -o %t.o --nostdlib --target=sse2-i32x4 --cpu=znver3
+// RUN: %{ispc} %s -o %t.o --nostdlib --target=sse2-i32x4 --cpu=alderlake
+// RUN: %{ispc} %s -o %t.o --nostdlib --target=sse2-i32x4 --cpu=adl
+// RUN: %{ispc} %s -o %t.o --nostdlib --target=sse2-i32x4 --cpu=sapphirerapids
+// RUN: %{ispc} %s -o %t.o --nostdlib --target=sse2-i32x4 --cpu=spr
+
+// REQUIRES: X86_ENABLED
+// REQUIRES: LLVM_12_0+
+
+uniform int i;
+
+void foo() {}
+</pre>
+
+'''All compiler changes should be covered by lit tests.'''
+
+===If you want to validate performance (applied to CPU only)===
+	If you want to validate how your changes influence ISPC performance you should use perf.py or alloy -r --only=performance. Note that you must set <code>LLVM_HOME</code> and <code>ISPC_HOME</code> for alloy.py
+
+	If you want to measure performance of your changes use perf.py. Perf.py will build and run all tests listed in perf.ini from “examples/cpu” directory and report performance numbers. If you want to compare performance of two ISPC compilers you should use perf.py --ref=reference_compiler. This will generate a comparison report between two compiler versions.
+
+	If you want to compare two branches of ISPC (For example branch with your changes and master) you should use alloy -r --only=performance. This will build the newest LLVM if needed (Note that LLVM will be built silently. If you want selfbuild or source from tar you should use alloy -b first), build your ISPC compiler, switched to “master” branch, build reference compiler and then execute perf.py. Logs will be in alloy_results[date] directory. Option --compare-with=name_of_chekout_or_branch will change reference branch.
+
+	If you get suspicious results of runs you can increase the number of runs using -nX ( the switch is available in both alloy.py and perf.py).
+
+====Main usage of perf.py to measure performance====
+*	'''perf.py''' 			will run each test from perf.ini three times and prints results
+*	'''perf.py -n10''' 		will run each test ten times. Use if results have big difference.
+*	'''perf.py -o to_excel.txt''' will write output file in machine-readable format.
+*       '''perf.py --ref=ispc_ref'''	will compare current ISPC with other ISPC called ispc_ref.
+*       To skip tests – comment them in perf.ini
+	
+====Main usage of alloy.py to compare performance====
+*	'''alloy.py -r --only=performance'''		will build test and ref compilers and run perf.py
+*	'''alloy.py -r --only=performance -n10'''	will run each test ten times
+*	'''alloy.py -r --only=performance --notify=mail@mail.com''' will send results to your e-mail
+*	'''alloy.py -r --only=performance --compare-with=”old_version”''' will compare to ISPC from “old_version” branch
+
+= Adding New Target to ISPC =
+With the introduction of generic targets in ISPC, adding a new target has become straightforward. Follow the steps below to integrate a new target seamlessly. You can use https://github.com/ispc/ispc/pull/3188 as a reference:
+
+== 1. Define the New Target in ''ISPCTarget'' Class ==
+* Add the new target to the <code>ISPCTarget</code> class in [https://github.com/ispc/ispc/blob/main/src/target_enums.h target_enums.h] and [https://github.com/ispc/ispc/blob/main/src/target_enums.cpp target_enums.cpp] ([https://github.com/ispc/ispc/commit/a87045969dbcf144d84f44a4f1f3ea5f18451669 a870459]).
+
+== 2. Assign to a Target Group ==
+* Include the new target in the appropriate group, such as x86, Neon, or Wasm (e.g. <code>ISPCTargetIsNeon</code>) ([https://github.com/ispc/ispc/commit/52337f572e289c1b82b88c292d6b0f8eec671625 52337f5]).
+
+== 3. Set Default Properties ==
+* Configure the target's defaults in [https://github.com/ispc/ispc/blob/main/src/ispc.cpp ispc.cpp], following the pattern of existing targets ([https://github.com/ispc/ispc/commit/445e6e01dc10ba655308c714f535d8ddd4835f8e 445e6e0]). Key properties to define include:
+** <code>ISA</code>
+** <code>nativeVectorWidth</code>
+** <code>nativeVectorAlignment</code>
+** <code>dataTypeWidth</code>
+** <code>vectorWidth</code>
+** <code>maskBitCount</code>
+* Descriptions of these properties can be found in [https://github.com/ispc/ispc/blob/main/src/ispc.h ispc.h].
+
+== 4. Modify the Build System ==
+* Create a new target file <code>target-<your_target>.ll</code> in the <code><root>/builtins</code> folder using the appropriate template.
+* Add the target to the corresponding list in [https://github.com/ispc/ispc/blob/main/CMakeLists.txt CMakeLists.txt] ([https://github.com/ispc/ispc/commit/8af7dcf31aafdc015b6b50e5f770a88abaee8d3e 8af7dcf]).
+
+== 5. Add the target to hierarchical set of ISPC targets ==
+* Add the target to the <code>targetParentMap</code> in [https://github.com/ispc/ispc/blob/main/src/builtins.cpp builtins.cpp]: determine the parent target, which provides standard library function implementations. If custom implementations are required, place them in <code>builtins/target-<your_target>.ll</code>. If you want to learn more about hierarchical ISPC targets, read [https://github.com/ispc/ispc/blob/main/docs/design/TargetRedesign.md this] ([https://github.com/ispc/ispc/commit/030dc9eeb4d8853128b759f9a76216d365f10f9c 030dc9e]).
+
+== 6. Verify the Target ==
+* Build ISPC and run the following command to confirm the target appears in the supported list:
+  ispc --support-matrix
+
+* You can also run initial tests using:
+  scripts/run_tests.py --target=<your-target>
+
+* Example:
+  scripts/run_tests.py --target=neon-i16x16
+
+== 7. Enable Hardware Features (Optional) ==
+* Review the list of supported hardware features in [https://github.com/ispc/ispc/blob/main/src/ispc.h ispc.h] (features prefixed with <code>m_has</code>, e.g., <code>m_hasHalfConverts</code>).
+* For x86 targets, features are statically defined in [https://github.com/ispc/ispc/blob/main/src/ispc.cpp ispc.cpp].
+* For ARM targets, some features are dynamically detected at runtime (grep <code>lIsARMFeatureSupported</code> function to follow the logic).
+* Implement target-specific feature optimizations where necessary to avoid falling back to less efficient parent implementations ([https://github.com/ispc/ispc/commit/52b053b01bb1c55024fccee07d9cd6f6b6acc06c 52b053b]).
+
+== 8. Test the Target Thoroughly ==
+* Run all tests, add new ones if needed, and ensure they pass with different optimization levels:
+
+  scripts/run_tests.py --target=<your-target> -o [O0|O1|O2]
+
+== 9. Update Documentation ==
+* Add the new target to the official ISPC documentation to provide visibility and guidance for the users ([https://github.com/ispc/ispc/commit/4fe913c1d1632404238eff468e674ac109dddc31 4fe913c]).
+
+== 10. Integrate into Regular Testing (CI) ==
+* Add the new target to regular testing in [https://github.com/ispc/ispc/blob/main/.github/workflows/ispc-ci.yml ispc-ci.yml] to ensure ongoing validation and stability ([https://github.com/ispc/ispc/commit/d05bc627f9d037ce19685cc5d05c72ad01c22f43 d05bc62]).
+
+
+By following these steps, you can successfully add and validate a new target in ISPC.
