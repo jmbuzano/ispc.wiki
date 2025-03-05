@@ -75,7 +75,7 @@ For <code>quick-start-build.py</code> to work correctly, your system must have '
 Here is a sample output from running <code>quick-start-build.py</code> with a Ubuntu 20.04 as operating system:
 
 
-<pre><code class="language-bash">user@host:~/workspace$ ./ispc/scripts/quick-start-build.py 18
+<pre>user@host:~/workspace$ ./ispc/scripts/quick-start-build.py 18
 LLVM_HOME: /home/user/workspace
 ISPC_HOME: /home/user/workspace/ispc
 Found release: llvm-18.1-ispc-dev
@@ -111,7 +111,7 @@ CMake Error at /usr/share/cmake-3.16/Modules/CMakeTestCCompiler.cmake:60 (messag
     /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `CXXABI_1.3.13' not found (required by /home/user/workspace/llvm-18/bin/clang)
     make[1]: *** [CMakeFiles/cmTC_8dbd9.dir/build.make:66: CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o] Error 1
     make[1]: Leaving directory '/home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp'
-    make: *** [Makefile:121: cmTC_8dbd9/fast] Error 2</code></pre>
+    make: *** [Makefile:121: cmTC_8dbd9/fast] Error 2</pre>
 
 What to do if your system has an older glibc version? If your system has an older version of glibc that does not meet the minimum requirement, you have two options:
 
