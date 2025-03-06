@@ -52,11 +52,11 @@ Build ISPC with the following commands:
 <pre>git clone --recursive https://github.com/ispc/ispc
 ./ispc/scripts/quick-start-build.py</pre>
 
-===== Supported glibc Versions =====
+===== Supported LLVM & glibc versions =====
 
 When running <code>quick-start-build.py</code>, the script uses the LLVM version provided by your Linux distribution. The specific LLVM version available depends on your distribution, which directly determines the <code>glibc</code> version in use.
 
-For <code>quick-start-build.py</code> to work correctly, your system must have '''glibc 2.32 or later'''. Below are the default glibc versions for different Ubuntu releases:
+For <code>quick-start-build.py</code> to work correctly, your system must have '''glibc 2.35 or later'''. Below are the default glibc versions for different Ubuntu releases:
 
 {| class="wikitable" style="border: 2px solid black; border-collapse: collapse;"
 ! style="border: 2px solid black; padding: 5px;" | Ubuntu Version 
@@ -96,14 +96,23 @@ CMake Error at /usr/share/cmake-3.16/Modules/CMakeTestCCompiler.cmake:60 (messag
     /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `CXXABI_1.3.13' not found (required by /home/user/workspace/llvm-18/bin/clang)
     make[1]: *** [CMakeFiles/cmTC_8dbd9.dir/build.make:66: CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o] Error 1
     make[1]: Leaving directory '/home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp'
-    make: *** [Makefile:121: cmTC_8dbd9/fast] Error 2</pre>
+    make: *** [Makefile:121: cmTC_8dbd9/fast] Error 2
+</pre>
 
-What to do if your system has an older glibc version? If your system has an older version of glibc that does not meet the minimum requirement, you have two options:
+What to do if your Ubuntu system has an older LLVM or glibc version? If your system has an older version that does not meet the minimum requirement, you have two options:
+# '''Upgrade or build LLVM manually''' to version <code>18.1.0</code> or higher. ISPC can be built with LLVM installed from the system package manager if the version is supported by ISPC. However, some lit-tests may fail with the system LLVM. For example, on Ubuntu 24.04, you can install clang and llvm with the following command:
+: <pre>apt install llvm clang libclang-dev</pre>
+: Then configure ISPC with:
+: <pre>PATH=/usr/lib/llvm-18/bin:$PATH cmake <ispc-source-dir></pre> 
+: If you need help upgrading or building LLVM, refer to the [https://llvm.org/docs/ official LLVM documentation].
+# '''Use a Docker image''' provided as part of the repository in the [https://github.com/ispc/ispc/tree/main/docker docker directory].
 
-# '''Upgrade glibc manually''' to version <code>2.32</code> or higher.
-# '''Build LLVM manually''' to match the glibc version available on your system.
 
-If you need help upgrading glibc or building LLVM, refer to the [https://llvm.org/docs/ official LLVM documentation].
+For other Linux and BSD OSes, the best way to determine how to build ISPC with the system LLVM is to consult the ISPC package build instructions. The following links point to some of them:
+# [https://gitlab.archlinux.org/archlinux/packaging/packages/ispc/-/blob/main/PKGBUILD Arch Linux]
+# [https://gitlab.alpinelinux.org/alpine/aports/-/blob/master/community/ispc/APKBUILD Alpine Linux]
+# [https://src.fedoraproject.org/rpms/ispc/blob/main/f/ispc.spec Fedora Linux]
+# [https://cgit.freebsd.org/ports/tree/devel/ispc/Makefile FreeBSD]
 
 ====Windows====
 
