@@ -100,12 +100,12 @@ CMake Error at /usr/share/cmake-3.16/Modules/CMakeTestCCompiler.cmake:60 (messag
 </pre>
 
 What to do if your Ubuntu system has an older LLVM or glibc version? If your system has an older version that does not meet the minimum requirement, you have two options:
-# '''Upgrade or build LLVM manually''' to version <code>18.1.0</code> or higher. ISPC can be built with LLVM installed from the system package manager if the version is supported by ISPC. However, some lit-tests may fail with the system LLVM. For example, on Ubuntu 24.04, you can install clang and llvm with the following command:
+* '''Upgrade or build LLVM manually''' to version <code>18.1.0</code> or higher. ISPC can be built with LLVM installed from the system package manager if the version is supported by ISPC. However, some lit-tests may fail with the system LLVM. For example, on Ubuntu 24.04, you can install clang and llvm with the following command:
 : <pre>apt install llvm clang libclang-dev</pre>
 : Then configure ISPC with:
 : <pre>PATH=/usr/lib/llvm-18/bin:$PATH cmake <ispc-source-dir></pre> 
 : If you need help upgrading or building LLVM, refer to the [https://llvm.org/docs/ official LLVM documentation].
-# '''Use a Docker image''' provided as part of the repository in the [https://github.com/ispc/ispc/tree/main/docker docker directory].
+* '''Use a Docker image''' provided as part of the repository in the [https://github.com/ispc/ispc/tree/main/docker docker directory].
 
 
 For other Linux and BSD OSes, the best way to determine how to build ISPC with the system LLVM is to consult the ISPC package build instructions. The following links point to some of them:
